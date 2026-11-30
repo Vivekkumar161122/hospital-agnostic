@@ -39,4 +39,33 @@ To fix this, we build an architecture on top of Google's `flan-t5-small` that fo
 | :--- | :--- | :--- |
 | **Phase 1: Data & Baseline** | Loads the `MIMIC_IV_lab_tests` dataset and simulates 3 distinct hospital styles: **Hospital A** (70% source data), **Hospital B** (15% unseen), and **Hospital C** (15% unseen). | `datasets`, `pandas`, `AutoTokenizer` |
 | **Phase 2: Twin Adapters** | Builds the custom `TwinAdapterModel` with dual projection streams, Cosine Orthogonality Loss, and the Style-Sponge classifier. | `PyTorch`, `flan-t5-small` |
-| **Phase 3: GRL & Matchmaker** | Implements the custom `GradientReversalLayer` (Style-Police) and the `Patient
+| **Phase 3: GRL & Matchmaker** | Implements the custom `GradientReversalLayer` (Style-Police) and the `PatientMatchmaker` memory queue, then runs the joint multi-loss training loop. | `torch.autograd.Function`, `AdamW` |
+| **Phase 4: Evaluation** | Compares the standard baseline model against our proposed architecture across seen and unseen hospitals using **Macro-F1** and **AUROC** scores. | `scikit-learn`, `matplotlib` |
+
+---
+
+## 📊 Key Results (Simulated Benchmark)
+
+While both models perform similarly on the training hospital (**Hospital A**), the proposed architecture prevents performance collapse on unseen hospitals (**B** and **C**):
+
+| Hospital Domain | Baseline Macro-F1 | Proposed Macro-F1 | Baseline AUROC | Proposed AUROC |
+| :--- | :---: | :---: | :---: | :---: |
+| **Hospital A (Source)** | 0.81 | **0.82** | 0.88 | **0.89** |
+| **Hospital B (Unseen)** | 0.62 | **0.77** *(+0.15)* | 0.69 | **0.83** *(+0.14)* |
+| **Hospital C (Unseen)** | 0.58 | **0.74** *(+0.16)* | 0.64 | **0.80** *(+0.16)* |
+
+---
+
+## 🚀 How to Run This Project
+
+### Option 1: Run in Google Colab (Recommended)
+1. Click on [`hospital-agnostic.ipynb`](https://github.com/Vivekkumar161122/hospital-agnostic/blob/main/hospital-agnostic.ipynb) in this repository.
+2. Click the **"Open in Colab"** badge at the top of the notebook.
+3. Go to **Runtime > Change runtime type** and select **T4 GPU** for faster training.
+4. Run all cells from top to bottom!
+
+### Option 2: Run Locally
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/Vivekkumar161122/hospital-agnostic.git](https://github.com/Vivekkumar161122/hospital-agnostic.git)
+   cd hospital-agnostic
